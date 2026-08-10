@@ -14,6 +14,10 @@ const app = Vue.createApp({
             trekkers: [],
             staffs: [],
             bookings_info: [],
+
+            staffSearch: "",
+            trekkerSearch: "",
+            trekSearch: ""
         }
     },
 
@@ -30,6 +34,41 @@ const app = Vue.createApp({
             this.staffs = data.staffs
             this.bookings_info = data.bookings_info
         });
+    },
+
+    computed: {
+        filteredStaffs(){
+            if (this.staffSearch === "") {
+                return this.staffs
+            }
+
+            return this.staffs.filter(staff => 
+                staff.NAME.toLowerCase().includes(this.staffSearch.toLowerCase()) || 
+                staff.EMAIL.toLowerCase().includes(this.staffSearch.toLowerCase())
+            )
+        },
+
+        filteredTrekkers(){
+            if (this.trekkerSearch === "") {
+                return this.trekkers
+            }
+
+            return this.trekkers.filter(user => 
+                user.NAME.toLowerCase().includes(this.trekkerSearch.toLowerCase()) || 
+                user.EMAIL.toLowerCase().includes(this.trekkerSearch.toLowerCase())
+            )
+        },
+
+        filteredTreks(){
+            if (this.trekSearch === "") {
+                return this.treks
+            }
+
+            return this.treks.filter(trek => 
+                trek.NAME.toLowerCase().includes(this.trekSearch.toLowerCase()) || 
+                trek.LOCATION.toLowerCase().includes(this.trekSearch.toLowerCase())
+            )
+        }
     },
 
     methods: {

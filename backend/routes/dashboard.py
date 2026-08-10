@@ -1,5 +1,9 @@
 from .route import *
 from backend.models.idb import TABLES
+from backend.cache import cache
+from backend.tasks.send_email import send_email
+
+import json
 
 class Admin(IRoute):
     def __init__(self):
@@ -15,7 +19,12 @@ class Admin(IRoute):
 
         @self.bp.route('/admin/data')
         def data():
-            return jsonify({
+            cached = cache.get("admin_data")
+
+            if cached:
+                return jsonify(json.loads(cached))
+
+            data = {
                 "total_treks"       :       self.treks.count_treks(),
                 "total_trekkers"    :       self.users.count_users_by_role("user"),
                 "total_staffs"      :       self.users.count_users_by_role("staff"),
@@ -23,8 +32,12 @@ class Admin(IRoute):
                 "treks"             :       self.treks.get_treks(),
                 "trekkers"          :       self.users.get_users_by_role("user"),
                 "staffs"            :       self.users.get_users_by_role("staff"),
-                "bookings_info"     :       self.bookings.get_bookings_info()
-            })
+                "bookings_info"     :       self.bookings.get_bookings_info(),
+            }
+
+            cache.setex("admin_data", 60, json.dumps(data))
+
+            return jsonify(data)
 
         @self.bp.route('/admin/create_trek', methods = ['GET', 'POST'])
         def create_trek():
@@ -47,6 +60,7 @@ class Admin(IRoute):
 
                 if (name != "" and location != "" and duration > 0 and slots > 0):
                     self.treks.insert_trek(name, location, duration, difficulty, slots, start_date)
+                    cache.delete("admin_data")
 
                     return jsonify({"success" : True})
                 else:
@@ -58,6 +72,8 @@ class Admin(IRoute):
             uid = request.args.get('id', type = int)
 
             self.users.update_user_status(status, uid)
+            cache.delete("admin_data")
+
             return jsonify({
                 "success"   : True,
                 "staffs"    : self.users.get_users_by_role("staff"),
@@ -77,10 +93,22 @@ class Admin(IRoute):
                 try:
                     uid = int(data["UID"])
                     tid = int(data["TID"])
+
+                    user = self.users.get_user_by_id(uid)
+                    trek = self.treks.get_trek(tid)
+
                 except:
                     return jsonify({"success": False})
 
                 self.assigned.insert(uid, tid)
+                cache.delete("admin_data")
+
+                send_email.delay(
+                    user["EMAIL"],
+                    "Assigned Trek!",
+                    f"You have been honoured to be assigned a trek {trek["NAME"]} by your Admin himself."
+                )
+
             return jsonify({"success": True })
 
         @self.bp.route('/admin/close_trek', methods = ['GET'])
@@ -89,6 +117,7 @@ class Admin(IRoute):
 
             self.treks.update_trek_status(1, tid)
             self.bookings.close_bookings_for_trek(tid)
+            cache.delete("admin_data")
 
             return jsonify({
                 "success"       : True,
@@ -151,6 +180,8 @@ class Staff(IRoute):
                 return jsonify({"success": False})
 
             self.treks.update_trek_status(status, tid)
+            cache.delete("admin_data")
+
             return jsonify({"success": True})
 
         @self.bp.route('/staff/participants', methods = ['GET'])
@@ -162,6 +193,7 @@ class Staff(IRoute):
                 return jsonify({"success" : False})
 
             participants = self.assigned.get_trek_participants(UID, TID)
+
             return jsonify({
                 "success" : True,
                 "participants": participants
@@ -178,6 +210,8 @@ class Staff(IRoute):
 
             if (name != "" and email != "" and contact != ""):
                 self.users.update_user_profile(name, email, contact, UID)
+                cache.delete("admin_data")
+
                 return jsonify({
                     "success" : True,
 
@@ -242,6 +276,7 @@ class Trekker(IRoute):
             if trek["SLOTS"] > 0:
                 self.bookings.book(UID, TID)
                 self.treks.update_trek_slots(int(trek["SLOTS"]) - 1, TID)
+                cache.delete("admin_data")
 
                 return jsonify({"success" : True})
 
@@ -268,6 +303,7 @@ class Trekker(IRoute):
             if trek["SLOTS"] >= 0:
                 self.bookings.cancel_trek(UID, TID)
                 self.treks.update_trek_slots(int(trek["SLOTS"]) + 1, TID)
+                cache.delete("admin_data")
 
                 return jsonify({"success" : True})
 
@@ -284,6 +320,8 @@ class Trekker(IRoute):
 
             if (name != "" and email != "" and contact != ""):
                 self.users.update_user_profile(name, email, contact, UID)
+                cache.delete("admin_data")
+
                 return jsonify({
                     "success" : True,
 

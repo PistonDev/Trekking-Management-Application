@@ -19,6 +19,8 @@
             <a class="btn text-start" :class="{ 'border border-primary': activeMenu === 'staffs' }" @click = "setMenu('staffs')">Staffs</a>
             <a class="btn text-start" :class="{ 'border border-primary': activeMenu === 'trekkers' }" @click = "setMenu('trekkers')">Trekkers</a>
             <a class="btn text-start" :class="{ 'border border-primary': activeMenu === 'bookings' }" @click = "setMenu('bookings')">Bookings</a>
+            <a class="btn text-start" :class="{ 'border border-primary': activeMenu === 'statistics' }" @click = "setMenu('statistics')">Statistics</a>
+            
         </div>
     </div>
 
@@ -82,6 +84,8 @@
             <a class = "btn btn-primary" style = "width: 200px;" href = "{{url_for('admin.create_trek')}}"> + Add new Trek</a>
         </div>
 
+        <input type = "text" class = "form-control" style = "width: 300px;" placeholder = "Search trek..." v-model = "trekSearch">
+
         <div style = "max-height: 300px;" class = "overflow-auto">
             <table class = "table table-hover text-center">
                 <thead>
@@ -97,7 +101,7 @@
                 </thead>
 
                 <tbody>
-                    <tr v-for = "trek in treks">
+                    <tr v-for = "trek in filteredTreks">
                         <td>[[ trek.ID ]]</td>
                         <td>[[ trek.NAME ]]</td>
                         <td>[[ trek.LOCATION ]]</td>
@@ -120,6 +124,8 @@
     <div class = "d-flex flex-column gap-5 border p-3" v-if = "activeMenu === 'staffs'">
         <span class = "text-left fw-semibold fs-5">Trekking staffs</span>
 
+        <input type = "text" class = "form-control" style = "width: 300px;" placeholder = "Search staff..." v-model = "staffSearch">
+
         <div style = "max-height: 300px;" class = "overflow-auto">
             <table class = "table table-hover text-center">
                 <thead>
@@ -134,7 +140,7 @@
                 </thead>
 
                 <tbody>
-                    <tr v-for = "staff in staffs">
+                    <tr v-for = "staff in filteredStaffs">
                         <td>[[ staff.ID ]]</td>
                         <td>[[ staff.NAME ]]</td>
                         <td>[[ staff.EMAIL ]]</td>
@@ -158,6 +164,8 @@
     <div class = "d-flex flex-column gap-5 border p-3" v-if = "activeMenu === 'trekkers'">
         <span class = "text-left fw-semibold fs-5">Trekkers</span>
 
+        <input type = "text" class = "form-control" style = "width: 300px;" placeholder = "Search trekkers..." v-model = "trekkerSearch">
+
         <div style = "max-height: 300px;" class = "overflow-auto">
             <table class = "table table-hover text-center">
                 <thead>
@@ -172,7 +180,7 @@
                 </thead>
 
                 <tbody>
-                    <tr v-for = "trekker in trekkers">
+                    <tr v-for = "trekker in filteredTrekkers">
                         <td>[[ trekker.ID ]]</td>
                         <td>[[ trekker.NAME ]]</td>
                         <td>[[ trekker.EMAIL ]]</td>
@@ -221,6 +229,105 @@
         </div>
     </div>
 
+ <div class = "d-flex flex-column gap-5 border p-3" v-if = "activeMenu === 'statistics'">
+        <span class = "text-left fw-semibold fs-5">Statistics</span>
+        <div class = "table-responsive">
+            <table class = "table table-hover table-bordered text-center">
+                <thead>
+                    <tr>
+                        <th>Statistic</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Total Treks</td>
+                        <td>[[ totalTreks ]]</td>
+                    </tr>
+                    <tr>
+                        <td>Total Trekkers</td>
+                        <td>[[ totalTrekkers ]]</td>
+                    </tr>
+                    <tr>
+                        <td>Total Trekking Staffs</td>
+                        <td>[[ totalStaffs ]]</td>
+                    </tr>
+                    <tr>
+                        <td>Total Bookings</td>
+                        <td>[[ totalBookings ]]</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <span class = "text-left fw-semibold fs-5">Trek Statistics</span>
+        <div class = "table-responsive">
+            <table class = "table table-hover table-bordered text-center">
+                <thead>
+                    <tr>
+                        <th>Trek ID</th>
+                        <th>Trek Name</th>
+                        <th>Location</th>
+                        <th>Difficulty</th>
+                        <th>Slots</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr v-for = "trek in treks">
+                        <td>[[ trek.ID ]]</td>
+                        <td>[[ trek.NAME ]]</td>
+                        <td>[[ trek.LOCATION ]]</td>
+                        <td>[[ trek.DIFFICULTY ]]</td>
+                        <td>[[ trek.SLOTS ]]</td>
+
+                        <td>
+                            <span v-if = "trek.STATUS === 0">open to join</span>
+                            <span v-else-if = "trek.STATUS === 1">closed for booking</span>
+                            <span v-else-if = "trek.STATUS === 2">in progress</span>
+                            <span v-else-if = "trek.STATUS === 3">completed</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+
+        <span class="text-left fw-semibold fs-5">Booking Statistics</span>
+        <div class = "table-responsive">
+            <table class = "table table-hover table-bordered text-center">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Trekker</th>
+                        <th>Trek</th>
+                        <th>Booking Date</th>
+                        <th>Trek Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr v-for = "booking in bookings_info">
+
+                        <td>[[ booking.ID ]]</td>
+                        <td>[[ booking.TREKKER_NAME ]]</td>
+                        <td>[[ booking.TREK_NAME ]]</td>
+                        <td>[[ booking.BOOKING_DATE ]]</td>
+
+                        <td>
+                            <span v-if = "booking.TREK_STATUS === 0">open to join</span>
+                            <span v-else-if = "booking.TREK_STATUS === 1">closed for bookings</span>
+                            <span v-else-if = "booking.TREK_STATUS === 2">in progress</span>
+                            <span v-else-if = "booking.TREK_STATUS === 3">completed</span>
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+    </div>
 </div>
 
 {% endblock %}
