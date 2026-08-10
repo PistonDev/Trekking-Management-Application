@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div id = "app">
+    <div class = "container d-flex flex-column align-items-center justify-content-center vh-100 gap-3">
+        <div class = "border rounded p-4" style = "width: 800px;">
+            <form @submit.prevent = "createTrek">
+
+                <div class = "mb-3">
+                    <label for = "name" class = "form-label">Name</label>
+                    <input type = "text" class = "form-control" id = "name" name = "name" placeholder = "Enter the Trek Name" v-model = "trek.name">
+                </div>
+
+                <div class = "mb-3">
+                    <label for = "location" class = "form-label">Location</label>
+                    <input type = "text" class = "form-control" id = "location" name = "location" placeholder = "Enter the Trek Location" v-model = "trek.location">
+                </div>
+
+                <div class = "mb-3">
+                    <label for = "duration" class = "form-label">Duration (days)</label>
+                    <input type = "number" class = "form-control" id = "duration" name = "duration" placeholder = "Enter the Trek Duration" v-model = "trek.duration">
+                </div>
+
+                <div class="mb-3">
+                    <label for = "difficulty" class = "form-label">Difficulty</label>
+                    <select class="form-select" id = "difficulty" name = "difficulty" v-model = "trek.difficulty">
+                        <option value = "" selected disabled>Select Trek's difficulty</option>
+                        <option value = "low">Low</option>
+                        <option value = "medium">Medium</option>
+                        <option value = "high">High</option>
+                    </select>
+                </div>
+
+                <div class = "mb-3">
+                    <label for = "slots" class = "form-label">Slots</label>
+                    <input type = "number" class = "form-control" id = "slots" name = "slots" placeholder = "Enter the Available Slots" v-model = "trek.slots">
+                </div>
+
+                <div class="mb-3">
+                    <label for="start_date" class="form-label">Start Date</label>
+                    <input type = "date" class = "form-control" id = "start_date" v-model = "trek.start_date">
+                </div>
+
+                <button type = "submit" class = "btn btn-primary">Create</button>
+
+            </form>
+        </div>
+    </div>
+
+    <a class = "btn btn-primary" style = "width: 200px;" href = "{{url_for('admin.admin')}}">Back</a>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='src/trek.js') }}"></script>
+
+{% endblock %}

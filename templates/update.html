@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div id = "app">
+    <div class = "container d-flex flex-column align-items-center justify-content-center vh-100 gap-3">
+        <div class = "border rounded p-4" style = "width: 800px;">
+            <form @submit.prevent = "updateTrek">
+
+                <div class = "mb-3">
+                    <label for = "name" class = "form-label">Name</label>
+                    <input type = "text" class = "form-control" id = "name" name = "name" v-model = "update_trek.NAME" disabled>
+                </div>
+
+                <div class = "mb-3">
+                    <label for = "location" class = "form-label">Location</label>
+                    <input type = "text" class = "form-control" id = "location" name = "location" v-model = "update_trek.LOCATION" disabled>
+                </div>
+
+                <div class = "mb-3">
+                    <label for = "duration" class = "form-label">Duration (days)</label>
+                    <input type = "number" class = "form-control" id = "duration" name = "duration" v-model = "update_trek.DURATION" disabled>
+                </div>
+
+                <div class = "mb-3">
+                    <label for = "slots" class = "form-label">Slots</label>
+                    <input type = "number" class = "form-control" id = "slots" name = "slots" v-model = "update_trek.SLOTS" disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label for="start_date" class="form-label">Start Date</label>
+                    <input type = "date" class = "form-control" id = "start_date" v-model = "update_trek.START_DATE" disabled>
+                </div>
+
+                <div v-if = "update_trek.STATUS === 3" class="alert alert-success">
+                    This trek has been completed.
+                </div>
+
+                <div class = "mb-3" v-else-if = "update_trek.STATUS !== 0">
+                    <label for = "status" class = "form-label">Choose Status</label>
+                    <select class = "form-select" id = "status" name = "status" v-model = "update_trek.STATUS">
+                        <option :value = "2">Pending</option>
+                        <option :value = "3">Completed</option>
+                    </select>
+                </div>
+
+                <div v-else class = "alert alert-warning">
+                    This trek must be closed for booking by Admin to allow update the status of trek
+                </div>
+
+                <button type = "submit" class = "btn btn-primary">Update</button>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+    const update_trek = {{ update_trek | tojson }};
+</script>
+
+<script src="{{ url_for('static', filename='src/staff.js') }}"></script>
+
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class = "container d-flex flex-column align-items-center justify-content-center vh-100 gap-3">
+    <div class = "border rounded p-4" style = "width: 400px;">
+        <form action = "{{ url_for('credentials.check_form') }}" method = "post">
+
+            <div class = "mb-3">
+                <label for = "email" class = "form-label">Email</label>
+                <input type = "email" class = "form-control" id = "email" name = "email" placeholder = "Enter your email">
+            </div>
+
+            <div class = "mb-3">
+                <label for = "password" class = "form-label">Password</label>
+                <input type = "password" class = "form-control" id = "password" name = "password" placeholder = "Enter your password">
+            </div>
+
+            <button type = "submit" class = "btn btn-primary">Login</button>
+
+        </form>
+    </div>
+
+    <div class = "container">
+        <p class = "text-center">If you haven't signed-in yet then <a href = "{{ url_for('credentials.register') }}">register</a> one.
+    </div>
+</div>
+
+{% endblock %}

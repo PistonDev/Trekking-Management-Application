@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!--https://getbootstrap.com/docs/5.3/components/carousel/-->
+
+<div class = "container">
+    <div id = "carousel-slide" class = "carousel slide carousel-dark">
+        <div class = "carousel-indicators">
+            <button type = "button" data-bs-target = "#carousel-slide" data-bs-slide-to = "0" class = "active" aria-label = "slide 1"></button>
+            <button type = "button" data-bs-target = "#carousel-slide" data-bs-slide-to = "1" aria-label = "slide 2"></button>
+            <button type = "button" data-bs-target = "#carousel-slide" data-bs-slide-to = "2" aria-label = "slide 3"></button>
+        </div>
+
+        <div class = "carousel-inner">
+            <div class = "carousel-item active">
+                <div class = "container d-flex justify-content-center align-items-center" style = "height: 50vh;">
+                    <p class = "fs-3">Dishaa</p>
+                    <p>a Trekking Management app</p>
+                </div>
+            </div>
+            <div class = "carousel-item">
+                <div class = "container d-flex justify-content-center align-items-center" style = "height: 50vh;">
+                    <p>Features-</p>
+                    <ul>
+                        <li>Admin can :</li>
+                        <ul>
+                            <li>Create and Update Trek</li>
+                            <li>Assign Staffs to a trek</li>
+                            <li>Blacklist User and Staffs</li>
+                        </ul>
+                        <li>Staffs can :</li>
+                        <ul>
+                            <li>Manage Treks</li>
+                            <li>See Participants</li>
+                        </ul>
+                        <li>Trekker can :</li>
+                        <ul>
+                            <li>Book or Cancel Treks</li>
+                            <li>Update Profile</li>
+                        </ul>
+                    </ul>
+                </div>
+            </div>
+            <div class = "carousel-item">
+                <div class = "container d-flex justify-content-center align-items-center" style = "height: 50vh;">
+                    <p>Developed by-</p><br>
+                    <p>Swastik Sinha</p>
+                </div>
+            </div>
+        </div>
+
+        <button class = "carousel-control-prev" type = "button" data-bs-target = "#carousel-slide" data-bs-slide = "prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        </button>
+        <button class = "carousel-control-next" type = "button" data-bs-target = "#carousel-slide" data-bs-slide = "next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        </button>
+    </div>
+</div>
+
+<div class = "container">
+    <div class = "container d-flex justify-content-center align-items-center" style = "height: 50vh;">
+        <a href = "{{ url_for('credentials.login') }}" class = "btn btn-primary">Login</a>
+    </div>
+</div>
+
+{% endblock %}

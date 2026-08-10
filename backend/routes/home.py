@@ -6,4 +6,4 @@ class Home(IRoute):
 
         @self.bp.route('/')
         def home():
-            return "123"
+            return render_template("home.html")

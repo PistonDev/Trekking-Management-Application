@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div id = "app" class = "d-flex flex-column gap-4">
+
+    <nav class = "navbar border-bottom p-3">
+        <div class = "container-fluid">
+            <button class = "btn" @click = "toggleSideBar">☰</button>
+            <span class = "nav-brand fw-bold">Trekker</span>
+            <a class = "btn btn-primary" href = "{{ url_for('credentials.login') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class = "sidebar" v-show = "sidebarOpen">
+        <div class = "d-flex flex-column gap-3" style = "width: 300px;">
+            <a class="btn text-start" :class="{ 'border border-primary': activeMenu === 'dashboard' }" @click = "setMenu('dashboard')">Dashboard</a>
+            <a class="btn text-start" :class="{ 'border border-primary': activeMenu === 'treks' }" @click = "setMenu('treks')">Browse Treks</a>
+            <a class="btn text-start" :class="{ 'border border-primary': activeMenu === 'bookings' }" @click = "setMenu('bookings')">Bookings</a>
+            <a class="btn text-start" :class="{ 'border border-primary': activeMenu === 'history' }" @click = "setMenu('history')">History</a>
+            <a class="btn text-start" :class="{ 'border border-primary': activeMenu === 'profile' }" @click = "setMenu('profile')">Profile</a>
+        </div>
+    </div>
+
+    <div class = "d-flex flex-column gap-5 border p-3" v-if = "activeMenu === 'dashboard'">
+        <span class = "text-left fw-semibold fs-4">Dashboard</span>
+
+        <div class = "d-flex flex-row gap-2 justify-content-center text-center">
+            <div class = "border rounded p-3">
+                <span>My Bookings: <br>[[ myBookings ]]</span>
+            </div>
+        </div>
+
+        <a class = "text-right" @click = "setMenu('treks')">browse all treks -></a>
+    </div>
+
+    <div class = "d-flex flex-column gap-5 border p-3" v-if = "activeMenu === 'treks'">
+        <div class = "container-fluid d-flex justify-content-between align-items-center">
+            <span class = "text-left fw-semibold fs-5">Available Treks</span>
+        </div>
+
+        <div style = "max-height: 300px;" class = "overflow-auto">
+            <table class = "table table-hover text-center">
+                <thead>
+                    <tr>
+                        <th>S No.</th>
+                        <th>Trek Name</th>
+                        <th>Trek Location</th>
+                        <th>Expected Difficulty</th>
+                        <th>Remaining Slots</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr v-for = "trek in treks">
+                        <td>[[ trek.ID ]]</td>
+                        <td>[[ trek.NAME ]]</td>
+                        <td>[[ trek.LOCATION ]]</td>
+                        <td>[[ trek.DIFFICULTY ]]</td>
+                        <td>[[ trek.SLOTS ]]</td>
+                        <td v-if = "trek.STATUS === 0">open to join</td>
+                        <td v-if = "trek.STATUS === 1">closed for booking</td>
+                        <td v-if = "trek.STATUS === 2">in progress</td>
+                        <td v-if = "trek.STATUS === 3">completed</td>
+                        <td>
+                            <button v-if = "booked_ids.includes(trek.ID)" class = "btn btn-danger" @click = "cancelTrek(trek.ID)">Cancel Booking</button>
+                            <button v-else class = "btn btn-primary" @click = "bookTrek(trek.ID)">Book</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>    
+    </div>
+
+    <div class = "d-flex flex-column gap-5 border p-3" v-if = "activeMenu === 'bookings'">
+        <span class = "text-left fw-semibold fs-5">My Bookings</span>
+
+        <div style = "max-height: 300px;" class = "overflow-auto">
+            <table class = "table table-hover text-center">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Trekker Name</th>
+                        <th>Trek Name</th>
+                        <th>Booking Date</th>
+                        <th>Trek Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr v-for = "info in myBookings_info">
+                        <td>[[ info.ID ]]</td>
+                        <td>[[ info.TREKKER_NAME ]]</td>
+                        <td>[[ info.TREK_NAME ]]</td>
+                        <td>[[ info.BOOKING_DATE ]]</td>
+                        <td v-if = "info.STATUS === 0">open to join</td>
+                        <td v-if = "info.STATUS === 1">closed for booking</td>
+                        <td v-if = "info.STATUS === 2">in progress</td>
+                        <td v-if = "info.STATUS === 3">completed</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class = "d-flex flex-column gap-5 border p-3" v-if = "activeMenu === 'history'">
+        <span class = "text-left fw-semibold fs-5">History</span>
+
+        <div style = "max-height: 300px;" class = "overflow-auto">
+            <table class = "table table-hover text-center">
+                <thead>
+                    <tr>
+                        <th>S No.</th>
+                        <th>Trek Name</th>
+                        <th>Start Date</th>
+                        <th>Trek Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr v-for = "trek in history_treks">
+                        <td>[[ trek.ID ]]</td>
+                        <td>[[ trek.NAME ]]</td>
+                        <td>[[ trek.START_DATE ]]</td>
+                        <td v-if = "trek.CANCELLED">Cancelled</td>
+                        <td v-else>Booked</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class = "d-flex flex-column gap-5 border p-3" v-if = "activeMenu === 'profile'">
+        <div class = "container-fluid d-flex justify-content-between align-items-center">
+            <span class = "text-left fw-semibold fs-5">Profile</span>
+        </div>
+
+        <form @submit.prevent = "updateProfile">
+
+            <div class = "mb-3">
+                <label for = "name" class = "form-label">Name</label>
+                <input type = "text" class = "form-control" id = "name" name = "name" v-model = "profile.name">
+            </div>
+
+            <div class = "mb-3">
+                <label for = "email" class = "form-label">Email</label>
+                <input type = "email" class = "form-control" id = "email" name = "email" v-model = "profile.email">
+            </div>
+
+            <div class = "mb-3">
+                <label for = "contact" class = "form-label">Contact</label>
+                <input type = "tel" class = "form-control" id = "contact" name = "contact" v-model = "profile.contact">
+            </div>
+
+            <button class = "btn btn-primary">Update</button>
+
+        </form>    
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src = "{{ url_for('static', filename = 'src/trekker.js') }}"></script>
+
+{% endblock %}
